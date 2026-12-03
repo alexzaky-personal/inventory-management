@@ -1,16 +1,42 @@
 <template>
-  <div class="app" :style="{ '--sidebar-offset': isRailLayout ? 'var(--sidebar-width-collapsed)' : 'var(--sidebar-width)' }">
+  <div class="app" :class="{ 'sidebar-dragging': dragWidth !== null }" :style="{ '--sidebar-offset': sidebarOffset }">
     <AppSidebar />
 
     <div class="app-main">
       <header class="topbar">
+        <!-- Small screens only: the drag handle is hidden there, so this opens the overlay sidebar -->
+        <button
+          v-if="isSmallScreen"
+          ref="menuButton"
+          type="button"
+          class="menu-button"
+          :aria-label="t('nav.openMenu')"
+          :title="t('nav.openMenu')"
+          :aria-expanded="isOverlay ? 'true' : 'false'"
+          @click="toggle"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 6h16 M4 12h16 M4 18h16" />
+          </svg>
+        </button>
         <LanguageSwitcher />
         <ProfileMenu
           @show-profile-details="showProfileDetails = true"
           @show-tasks="showTasks = true"
         />
       </header>
-      <FilterBar />
+      <!-- The token usage page ignores the four global filters, so hide the bar there -->
+      <FilterBar v-if="showFilterBar" />
       <main class="main-content">
         <router-view />
       </main>
@@ -33,7 +59,8 @@
 </template>
 
 <script>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch, nextTick } from 'vue'
+import { useRoute } from 'vue-router'
 import { api } from './api'
 import { useAuth } from './composables/useAuth'
 import { useI18n } from './composables/useI18n'
@@ -59,7 +86,22 @@ export default {
     const { currentUser } = useAuth()
     const { t } = useI18n()
     // The shell owns the breakpoint listener; the sidebar component shares the same state
-    const { isRailLayout } = useSidebar({ track: true })
+    const { isRailLayout, dragWidth, isSmallScreen, isOverlay, toggle } = useSidebar({ track: true })
+    const menuButton = ref(null)
+    // Move focus into the overlay when it opens and back to the menu button when it closes.
+    // After a breakpoint resize the button is gone (v-if), so the null check skips the restore.
+    watch(isOverlay, async (open) => {
+      await nextTick()
+      if (open) document.querySelector('.sidebar.overlay .sidebar-close')?.focus()
+      else menuButton.value?.focus()
+    })
+    // While dragging, the offset follows the pointer in px through the same CSS variable
+    const sidebarOffset = computed(() => {
+      if (dragWidth.value !== null) return `${dragWidth.value}px`
+      return isRailLayout.value ? 'var(--sidebar-width-collapsed)' : 'var(--sidebar-width)'
+    })
+    const route = useRoute()
+    const showFilterBar = computed(() => route.path !== '/tokens')
     const showProfileDetails = ref(false)
     const showTasks = ref(false)
     const apiTasks = ref([])
@@ -134,6 +176,13 @@ export default {
     return {
       t,
       isRailLayout,
+      isSmallScreen,
+      isOverlay,
+      toggle,
+      menuButton,
+      dragWidth,
+      sidebarOffset,
+      showFilterBar,
       showProfileDetails,
       showTasks,
       tasks,
@@ -254,6 +303,11 @@ body {
   transition: margin-left var(--motion-duration) ease;
 }
 
+/* No easing mid-drag: the content must track the pointer 1:1 (the snap on release still animates) */
+.app.sidebar-dragging .app-main {
+  transition: none;
+}
+
 /* No overflow on this column so dropdowns are never clipped */
 .topbar {
   height: var(--topbar-height);
@@ -267,6 +321,27 @@ body {
   position: sticky;
   top: 0;
   z-index: var(--z-topbar);
+}
+
+/* Pinned to the left edge; the rest of the bar stays right-aligned */
+.menu-button {
+  margin-right: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: background-color var(--motion-duration) ease, color var(--motion-duration) ease;
+}
+
+.menu-button:hover {
+  background: var(--color-surface-subtle);
+  color: var(--color-text);
 }
 
 .main-content {

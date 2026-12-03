@@ -6,7 +6,7 @@ import { useSidebar } from '../composables/useSidebar'
 
 const { t } = useI18n()
 const route = useRoute()
-const { isCollapsed, isOverlay, toggle, closeOverlay } = useSidebar()
+const { isCollapsed, isOverlay, isSmallScreen, dragWidth, setCollapsed, toggle, closeOverlay } = useSidebar()
 
 // One stroke-style icon per link (24x24 grid, drawn as path data, decorative only)
 const navItems = [
@@ -44,15 +44,102 @@ const navItems = [
     to: '/reports',
     labelKey: 'nav.reports',
     icon: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M8 13h8 M8 17h8'
+  },
+  {
+    to: '/tokens',
+    labelKey: 'nav.tokenUsage',
+    // Bar chart glyph
+    icon: 'M4 20V10 M10 20V4 M16 20v-7 M22 20H2'
   }
 ]
 
 const brandInitial = computed(() => (t('nav.companyName') || '').trim().charAt(0).toUpperCase())
 
-const toggleLabel = computed(() => {
-  if (isOverlay.value) return t('nav.closeMenu')
-  return isCollapsed.value ? t('nav.expandSidebar') : t('nav.collapseSidebar')
+const handleLabel = computed(() =>
+  isCollapsed.value ? t('nav.expandSidebar') : t('nav.collapseSidebar')
+)
+
+// ---- Drag handle ----
+// Drag distance (px) below which a pointer gesture counts as a click, not a drag
+const DRAG_THRESHOLD_PX = 3
+
+let drag = null // { startX, startWidth, openWidth, railWidth, moved }
+
+// Labels/centering follow the live width mid-drag so the content never looks squashed
+const showExpanded = computed(() => {
+  if (dragWidth.value === null || !drag) return !isCollapsed.value
+  return dragWidth.value >= (drag.openWidth + drag.railWidth) / 2
 })
+
+const readCssPx = (name, fallback) => {
+  const value = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name))
+  return Number.isFinite(value) ? value : fallback
+}
+
+const setSelectionLocked = (locked) => {
+  // Stops the page text from being highlighted while the pointer sweeps across it
+  document.body.style.userSelect = locked ? 'none' : ''
+}
+
+const endDrag = () => {
+  drag = null
+  dragWidth.value = null
+  setSelectionLocked(false)
+}
+
+const onHandleDown = (event) => {
+  if (event.button !== 0 || isSmallScreen.value) return
+  const openWidth = readCssPx('--sidebar-width', 240)
+  const railWidth = readCssPx('--sidebar-width-collapsed', 64)
+  drag = {
+    startX: event.clientX,
+    startWidth: isCollapsed.value ? railWidth : openWidth,
+    openWidth,
+    railWidth,
+    moved: false
+  }
+  // Capture keeps move/up events coming to the handle even when the cursor leaves the thin strip
+  event.currentTarget.setPointerCapture(event.pointerId)
+  setSelectionLocked(true)
+}
+
+const onHandleMove = (event) => {
+  if (!drag) return
+  const dx = event.clientX - drag.startX
+  if (!drag.moved && Math.abs(dx) < DRAG_THRESHOLD_PX) return
+  drag.moved = true
+  // Only the live ref changes here; the saved preference is written once, on release,
+  // so a cancelled drag cannot leave a half-way state in localStorage.
+  dragWidth.value = Math.min(drag.openWidth, Math.max(drag.railWidth, drag.startWidth + dx))
+}
+
+const onHandleUp = (event) => {
+  if (!drag) return
+  if (drag.moved) {
+    // Snap to whichever end the edge is closer to (midpoint between rail and open widths)
+    setCollapsed(dragWidth.value < (drag.openWidth + drag.railWidth) / 2)
+  } else {
+    toggle()
+  }
+  if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+    event.currentTarget.releasePointerCapture(event.pointerId)
+  }
+  endDrag()
+}
+
+const onHandleKeydown = (event) => {
+  if (isSmallScreen.value) return
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault()
+    toggle()
+  } else if (event.key === 'ArrowLeft') {
+    event.preventDefault()
+    setCollapsed(true)
+  } else if (event.key === 'ArrowRight') {
+    event.preventDefault()
+    setCollapsed(false)
+  }
+}
 
 // Close the overlay after navigating (also covers clicking the current route)
 watch(() => route.path, closeOverlay)
@@ -65,7 +152,10 @@ watch(isOverlay, (open) => {
   if (open) document.addEventListener('keydown', onKeydown)
   else document.removeEventListener('keydown', onKeydown)
 })
-onUnmounted(() => document.removeEventListener('keydown', onKeydown))
+onUnmounted(() => {
+  document.removeEventListener('keydown', onKeydown)
+  endDrag()
+})
 </script>
 
 <template>
@@ -73,14 +163,28 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
 
   <aside
     class="sidebar"
-    :class="{ collapsed: isCollapsed, overlay: isOverlay }"
+    :class="{ collapsed: !showExpanded, overlay: isOverlay, dragging: dragWidth !== null }"
+    :style="dragWidth !== null ? { width: dragWidth + 'px' } : null"
   >
     <div class="sidebar-brand">
       <span class="brand-mark" aria-hidden="true">{{ brandInitial }}</span>
-      <div v-if="!isCollapsed" class="brand-text">
+      <div v-if="showExpanded" class="brand-text">
         <span class="brand-name">{{ t('nav.companyName') }}</span>
         <span class="brand-subtitle">{{ t('nav.subtitle') }}</span>
       </div>
+      <!-- Overlay only: explicit close control, also the initial focus target when the overlay opens -->
+      <button
+        v-if="isOverlay"
+        type="button"
+        class="sidebar-close"
+        :aria-label="t('nav.closeMenu')"
+        :title="t('nav.closeMenu')"
+        @click="closeOverlay"
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 6l12 12 M18 6L6 18" />
+        </svg>
+      </button>
     </div>
 
     <nav class="sidebar-nav" :aria-label="t('nav.primaryNavigation')">
@@ -106,36 +210,31 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
             >
               <path :d="item.icon" />
             </svg>
-            <span v-if="!isCollapsed" class="nav-label">{{ t(item.labelKey) }}</span>
+            <span v-if="showExpanded" class="nav-label">{{ t(item.labelKey) }}</span>
           </router-link>
         </li>
       </ul>
     </nav>
 
-    <div class="sidebar-footer">
-      <button
-        type="button"
-        class="toggle-btn"
-        :aria-label="toggleLabel"
-        :title="toggleLabel"
-        :aria-expanded="!isCollapsed"
-        @click="toggle"
-      >
-        <svg
-          class="nav-icon"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.75"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M3 5h18v14H3z M9 5v14" />
-        </svg>
-        <span v-if="!isCollapsed" class="nav-label">{{ toggleLabel }}</span>
-      </button>
-    </div>
+    <!-- Grabbable right edge; not offered on small screens, where the rail is fixed -->
+    <div
+      v-if="!isSmallScreen"
+      class="resize-handle"
+      :class="{ active: dragWidth !== null }"
+      role="separator"
+      aria-orientation="vertical"
+      aria-valuemin="0"
+      aria-valuemax="1"
+      :aria-valuenow="isCollapsed ? 0 : 1"
+      :aria-label="handleLabel"
+      :title="handleLabel"
+      tabindex="0"
+      @pointerdown="onHandleDown"
+      @pointermove="onHandleMove"
+      @pointerup="onHandleUp"
+      @pointercancel="endDrag"
+      @keydown="onHandleKeydown"
+    ></div>
   </aside>
 </template>
 
@@ -221,6 +320,26 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
   color: var(--color-text-muted);
 }
 
+.sidebar-close {
+  margin-left: auto;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.sidebar-close:hover {
+  background: var(--color-surface-subtle);
+  color: var(--color-text);
+}
+
 .sidebar-nav {
   flex: 1;
   overflow-y: auto;
@@ -234,8 +353,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
   gap: var(--space-1);
 }
 
-.nav-link,
-.toggle-btn {
+.nav-link {
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -254,8 +372,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
   transition: background-color var(--motion-duration) ease, color var(--motion-duration) ease;
 }
 
-.nav-link:hover,
-.toggle-btn:hover {
+.nav-link:hover {
   background: var(--color-surface-subtle);
   color: var(--color-text);
 }
@@ -265,8 +382,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
   color: var(--color-accent);
 }
 
-.nav-link:focus-visible,
-.toggle-btn:focus-visible {
+.nav-link:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
@@ -285,8 +401,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
 }
 
 /* Rail: center the icons */
-.sidebar.collapsed .nav-link,
-.sidebar.collapsed .toggle-btn {
+.sidebar.collapsed .nav-link {
   justify-content: center;
   padding-left: 0;
   padding-right: 0;
@@ -297,16 +412,39 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
   padding: 0;
 }
 
-.sidebar-footer {
-  padding: var(--space-3);
-  border-top: 1px solid var(--color-border);
-  flex-shrink: 0;
+/* Width must track the pointer exactly while dragging; the snap on release still eases */
+.sidebar.dragging {
+  transition: none;
+}
+
+.resize-handle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: col-resize;
+  background: transparent;
+  /* Keeps touch drags from scrolling the page */
+  touch-action: none;
+  transition: background-color var(--motion-duration) ease;
+}
+
+.resize-handle:hover,
+.resize-handle.active {
+  background: var(--color-accent-soft);
+  box-shadow: inset -2px 0 0 var(--color-accent);
+}
+
+.resize-handle:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sidebar,
   .nav-link,
-  .toggle-btn {
+  .resize-handle {
     transition: none;
   }
 }

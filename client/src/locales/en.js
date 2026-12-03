@@ -8,9 +8,11 @@ export default {
     demandForecast: 'Demand Forecast',
     restocking: 'Restocking',
     reports: 'Reports',
+    tokenUsage: 'Token Usage',
     primaryNavigation: 'Primary navigation',
     collapseSidebar: 'Collapse sidebar',
     expandSidebar: 'Expand sidebar',
+    openMenu: 'Open menu',
     closeMenu: 'Close menu',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
@@ -372,6 +374,48 @@ export default {
     english: 'English',
     japanese: 'Japanese',
     selectLanguage: 'Select Language'
+  },
+
+  // Token usage
+  tokens: {
+    title: 'Token Usage',
+    description: 'Claude Code token consumption from local session transcripts',
+    refresh: 'Refresh',
+    refreshing: 'Refreshing...',
+    retry: 'Retry',
+    loading: 'Loading token usage...',
+    loadError: 'Failed to load token usage.',
+    unavailable: 'No local Claude Code session data found. This page reads usage from the machine running the backend.',
+    currentSession: 'Current session',
+    currentSessionDetail: '{total} tokens across {messages} messages',
+    currentBadge: 'Current',
+    stats: {
+      total: 'Total tokens',
+      output: 'Output',
+      input: 'Input',
+      cacheRead: 'Cache read',
+      cacheWrite: 'Cache write',
+      sessions: 'Sessions'
+    },
+    chart: {
+      title: 'Daily usage',
+      includeCacheReads: 'Include cache reads',
+      showingWith: 'Chart total: input + output + cache write + cache read',
+      showingWithout: 'Chart total: input + output + cache write (cache reads excluded)',
+      notShown: 'not shown in chart',
+      total: 'Total',
+      empty: 'No daily usage to display.',
+      ariaLabel: 'Stacked bar chart of daily token usage over {days} days, {scope}. Peak day: {peak} tokens. The sessions table below lists the same data.',
+      scopeWith: 'including cache reads',
+      scopeWithout: 'excluding cache reads'
+    },
+    sessionsTable: {
+      title: 'Sessions',
+      started: 'Started',
+      lastActive: 'Last active',
+      messages: 'Messages',
+      models: 'Models'
+    }
   },
 
   // Common

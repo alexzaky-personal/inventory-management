@@ -51,6 +51,17 @@ const toggle = () => {
   writeSavedPreference(savedCollapsed.value)
 }
 
+// Live width in px while the user drags the handle, null otherwise. Deliberately
+// separate from savedCollapsed: nothing is persisted until the drag is released,
+// so an abandoned or cancelled drag never overwrites the saved preference.
+const dragWidth = ref(null)
+
+const setCollapsed = (value) => {
+  if (isSmallScreen.value) return
+  savedCollapsed.value = value
+  writeSavedPreference(value)
+}
+
 const closeOverlay = () => {
   overlayOpen.value = false
 }
@@ -79,6 +90,8 @@ export function useSidebar({ track = false } = {}) {
     isRailLayout,
     isOverlay,
     isSmallScreen,
+    dragWidth,
+    setCollapsed,
     toggle,
     closeOverlay
   }

@@ -8,10 +8,12 @@ export default {
     demandForecast: '需要予測',
     restocking: '補充発注',
     reports: 'レポート',
+    tokenUsage: 'トークン使用量',
     // New strings below were written by the assistant; pending native review
     primaryNavigation: 'メインナビゲーション',
     collapseSidebar: 'サイドバーを折りたたむ',
     expandSidebar: 'サイドバーを展開',
+    openMenu: 'メニューを開く',
     closeMenu: 'メニューを閉じる',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
@@ -373,6 +375,48 @@ export default {
     english: 'English',
     japanese: '日本語',
     selectLanguage: '言語を選択'
+  },
+
+  // Token usage (new strings written by the assistant; pending native review)
+  tokens: {
+    title: 'トークン使用量',
+    description: 'ローカルのセッション記録から集計した Claude Code のトークン消費量',
+    refresh: '更新',
+    refreshing: '更新中...',
+    retry: '再試行',
+    loading: 'トークン使用量を読み込み中...',
+    loadError: 'トークン使用量の読み込みに失敗しました。',
+    unavailable: 'ローカルの Claude Code セッションデータが見つかりません。このページはバックエンドを実行しているマシンの使用量を読み取ります。',
+    currentSession: '現在のセッション',
+    currentSessionDetail: '{messages} 件のメッセージで合計 {total} トークン',
+    currentBadge: '現在',
+    stats: {
+      total: '合計トークン',
+      output: '出力',
+      input: '入力',
+      cacheRead: 'キャッシュ読み取り',
+      cacheWrite: 'キャッシュ書き込み',
+      sessions: 'セッション'
+    },
+    chart: {
+      title: '日別使用量',
+      includeCacheReads: 'キャッシュ読み取りを含める',
+      showingWith: 'グラフの合計: 入力 + 出力 + キャッシュ書き込み + キャッシュ読み取り',
+      showingWithout: 'グラフの合計: 入力 + 出力 + キャッシュ書き込み (キャッシュ読み取りを除く)',
+      notShown: 'グラフには含まれません',
+      total: '合計',
+      empty: '表示できる日別データがありません。',
+      ariaLabel: '{days} 日間の日別トークン使用量の積み上げ棒グラフ ({scope})。最大の日は {peak} トークンです。同じデータは下のセッション表にもあります。',
+      scopeWith: 'キャッシュ読み取りを含む',
+      scopeWithout: 'キャッシュ読み取りを除く'
+    },
+    sessionsTable: {
+      title: 'セッション',
+      started: '開始',
+      lastActive: '最終アクティビティ',
+      messages: 'メッセージ',
+      models: 'モデル'
+    }
   },
 
   // Common

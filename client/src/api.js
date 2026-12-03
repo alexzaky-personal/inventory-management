@@ -112,5 +112,11 @@ export const api = {
   async getPurchaseOrderByBacklogItem(backlogItemId) {
     const response = await axios.get(`${API_BASE_URL}/purchase-orders/${backlogItemId}`)
     return response.data
+  },
+
+  // Reads Claude Code usage from the machine running the backend; takes no filters
+  async getTokenUsage() {
+    const response = await axios.get(`${API_BASE_URL}/token-usage`)
+    return response.data
   }
 }
