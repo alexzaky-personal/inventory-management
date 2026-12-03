@@ -142,12 +142,14 @@ export default {
 }
 
 .filter-select {
-  padding: 0.4rem 0.75rem;
+  /* Right padding leaves room for the shared chevron from App.vue */
+  padding: 0.4rem 2rem 0.4rem 0.75rem;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
   font-size: 0.813rem;
   color: var(--color-text);
-  background: var(--color-surface);
+  /* background-color (not shorthand) so the App.vue chevron image is kept */
+  background-color: var(--color-surface);
   cursor: pointer;
   transition: all 0.2s;
   font-weight: 500;

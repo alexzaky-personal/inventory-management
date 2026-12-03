@@ -537,6 +537,21 @@ tbody tr:hover {
   padding: var(--space-2) var(--space-3);
 }
 
+/* Native select arrows sit against the edge with browser-dependent spacing.
+   Drop the native arrow and draw a chevron inset 12px from the right edge.
+   Uses background-image/-color longhands: a component's `background:` shorthand
+   would reset the chevron, so components must use `background-color` and
+   set their own padding-right (>= 2rem) so text never overlaps the chevron. */
+:where(select:not([multiple])) {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px 16px;
+  padding-right: 2rem;
+}
+
 :where(select, input, textarea):focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;

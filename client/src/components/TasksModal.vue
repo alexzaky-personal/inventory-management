@@ -393,7 +393,9 @@ label {
 
 .task-select {
   cursor: pointer;
-  background: var(--color-surface);
+  /* background-color keeps the shared chevron image; padding-right clears it */
+  background-color: var(--color-surface);
+  padding-right: 2rem;
 }
 
 .task-add-btn {
