@@ -4,6 +4,7 @@ import uuid
 from datetime import datetime, timedelta
 from typing import List, Optional
 from pydantic import BaseModel, Field
+import token_usage
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
 
 app = FastAPI(title="Factory Inventory Management System")
@@ -332,6 +333,36 @@ def delete_task(task_id: str):
             tasks.pop(i)
             return {"message": "Task deleted"}
     raise HTTPException(status_code=404, detail="Task not found")
+
+class TokenCounts(BaseModel):
+    input: int
+    output: int
+    cache_read: int
+    cache_write: int
+    total: int
+
+class TokenDay(TokenCounts):
+    date: str
+
+class TokenSession(TokenCounts):
+    id: str
+    started: str
+    last: str
+    messages: int
+    models: List[str]
+    current: bool
+
+class TokenUsage(BaseModel):
+    available: bool
+    daily: List[TokenDay]
+    sessions: List[TokenSession]
+    totals: TokenCounts
+
+@app.get("/api/token-usage", response_model=TokenUsage)
+def get_token_usage():
+    """Claude Code token usage for this project, read from local session transcripts.
+    available is false (not an error) when the transcripts folder does not exist, e.g. on another machine."""
+    return token_usage.collect()
 
 @app.get("/api/backlog", response_model=List[BacklogItem])
 def get_backlog():
