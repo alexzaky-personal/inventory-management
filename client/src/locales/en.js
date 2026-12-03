@@ -6,6 +6,12 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
+    reports: 'Reports',
+    primaryNavigation: 'Primary navigation',
+    collapseSidebar: 'Collapse sidebar',
+    expandSidebar: 'Expand sidebar',
+    closeMenu: 'Close menu',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -106,6 +112,16 @@ export default {
     title: 'Orders',
     description: 'View and manage customer orders',
     allOrders: 'All Orders',
+    submitted: {
+      title: 'Submitted Orders',
+      empty: 'No submitted orders yet',
+      goToRestocking: 'Go to the Restocking tab',
+      leadTime: 'Lead Time',
+      submittedDate: 'Submitted',
+      daysValue: '{count} days',
+      status: { submitted: 'Submitted' },
+      loadFailed: 'Failed to load submitted orders: {message}'
+    },
     totalOrders: 'Total Orders',
     totalRevenue: 'Total Revenue',
     avgOrderValue: 'Avg Order Value',
@@ -127,6 +143,53 @@ export default {
       expectedDelivery: 'Expected Delivery',
       actualDelivery: 'Actual Delivery'
     }
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Plan a restocking order within a budget, prioritized by demand trend and shortfall',
+    budget: 'Restocking Budget',
+    budgetHint: 'Drag to set the maximum amount to spend on this order',
+    min: 'Min',
+    max: 'Max',
+    stats: {
+      budget: 'Budget',
+      allocated: 'Allocated',
+      remaining: 'Remaining',
+      items: 'Items Selected',
+      leadTime: 'Overall Lead Time'
+    },
+    recommendations: 'Recommended Items',
+    selectAll: 'Select all recommended items',
+    selectItem: 'Include {name} in the order',
+    daysValue: '{count} days',
+    full: 'Full',
+    partial: 'Partial',
+    table: {
+      item: 'Item',
+      trend: 'Trend',
+      onHand: 'On Hand',
+      forecast: 'Forecast',
+      shortfall: 'Shortfall',
+      quantity: 'Order Qty',
+      unitCost: 'Unit Cost',
+      lineCost: 'Line Cost',
+      leadTime: 'Lead Time',
+      coverage: 'Coverage'
+    },
+    emptyBudget: 'The selected budget is too low to fund any item. Increase the budget to see recommendations.',
+    emptyNoShortfall: 'No items are currently forecast to fall short of demand.',
+    unfundedTitle: 'Short but not funded at this budget',
+    unfundedItem: '{name} ({sku}) - shortfall {shortfall}',
+    placeOrder: 'Place Order',
+    submitting: 'Submitting...',
+    overBudget: 'Selected total exceeds the budget.',
+    successTitle: 'Restocking order submitted',
+    successDetail: 'Order {number} - expected delivery {date}.',
+    viewOrders: 'View in Orders',
+    failed: 'Failed to place order: {message}',
+    loadFailed: 'Failed to load demand data: {message}'
   },
 
   // Finance/Spending
