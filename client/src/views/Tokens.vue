@@ -472,6 +472,10 @@ const tooltipStyle = computed(() => {
   display: block;
   width: 100%;
   min-width: 520px;
+  /* The SVG scales by width with a fixed aspect ratio, so on a very wide window it would grow tall and
+     blow up the axis text. Cap it and center it instead. */
+  max-width: 1100px;
+  margin: 0 auto;
   height: auto;
 }
 

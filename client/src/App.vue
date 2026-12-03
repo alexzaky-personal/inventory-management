@@ -261,7 +261,8 @@ export default {
   --sidebar-width: 240px;
   --sidebar-width-collapsed: 64px;
   --topbar-height: 56px;
-  --content-max-width: 1600px;
+  /* No cap: a cap centers the content and leaves empty side margins on large windows, which reads as "rendered smaller" */
+  --content-max-width: none;
   --page-padding: var(--space-6);
 
   /* Layering: dropdowns (1000) and modals (2000) stay above all of these */
