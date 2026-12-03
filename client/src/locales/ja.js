@@ -6,6 +6,13 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充発注',
+    reports: 'レポート',
+    // New strings below were written by the assistant; pending native review
+    primaryNavigation: 'メインナビゲーション',
+    collapseSidebar: 'サイドバーを折りたたむ',
+    expandSidebar: 'サイドバーを展開',
+    closeMenu: 'メニューを閉じる',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -106,6 +113,16 @@ export default {
     title: '注文',
     description: '顧客注文の表示と管理',
     allOrders: 'すべての注文',
+    submitted: {
+      title: '送信済み注文',
+      empty: '送信済みの注文はまだありません',
+      goToRestocking: '補充発注タブへ',
+      leadTime: 'リードタイム',
+      submittedDate: '送信日',
+      daysValue: '{count}日',
+      status: { submitted: '送信済み' },
+      loadFailed: '送信済み注文の読み込みに失敗しました: {message}'
+    },
     totalOrders: '総注文数',
     totalRevenue: '総収益',
     avgOrderValue: '平均注文額',
@@ -127,6 +144,53 @@ export default {
       expectedDelivery: '予定配達日',
       actualDelivery: '実際の配達日'
     }
+  },
+
+  // Restocking
+  restocking: {
+    title: '補充発注',
+    description: '予算内で、需要トレンドと不足数に基づいて優先順位付けした補充発注を計画します',
+    budget: '補充予算',
+    budgetHint: 'スライダーで今回の発注の上限金額を設定します',
+    min: '最小',
+    max: '最大',
+    stats: {
+      budget: '予算',
+      allocated: '配分済み',
+      remaining: '残額',
+      items: '選択品目数',
+      leadTime: '全体リードタイム'
+    },
+    recommendations: '推奨品目',
+    selectAll: '推奨品目をすべて選択',
+    selectItem: '{name}を発注に含める',
+    daysValue: '{count}日',
+    full: '全量',
+    partial: '一部',
+    table: {
+      item: '品目',
+      trend: 'トレンド',
+      onHand: '在庫数',
+      forecast: '予測需要',
+      shortfall: '不足数',
+      quantity: '発注数量',
+      unitCost: '単価',
+      lineCost: '小計',
+      leadTime: 'リードタイム',
+      coverage: '充足'
+    },
+    emptyBudget: '選択した予算では、どの品目も発注できません。予算を増やすと推奨品目が表示されます。',
+    emptyNoShortfall: '現在、需要予測に対して不足する品目はありません。',
+    unfundedTitle: '不足していますが、この予算では発注できない品目',
+    unfundedItem: '{name}（{sku}） - 不足数 {shortfall}',
+    placeOrder: '発注する',
+    submitting: '送信中...',
+    overBudget: '選択した合計が予算を超えています。',
+    successTitle: '補充発注を送信しました',
+    successDetail: '注文 {number} - 配達予定日 {date}。',
+    viewOrders: '注文で確認',
+    failed: '発注に失敗しました: {message}',
+    loadFailed: '需要データの読み込みに失敗しました: {message}'
   },
 
   // Finance/Spending
